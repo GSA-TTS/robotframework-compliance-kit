@@ -71,4 +71,4 @@ Each PR should include:
 ## License
 
 By contributing, you agree your contribution is released under CC0 1.0
-(see [LICENSE](./LICENSE)) — public domain, no copyright claimed.
+(see [LICENSE](./LICENSE) and [NOTICE.md](./NOTICE.md)) — public domain, no copyright claimed.

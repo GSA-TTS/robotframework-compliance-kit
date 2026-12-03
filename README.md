@@ -110,7 +110,7 @@ uv run robocop check src/
 
 ## License
 
-CC0 1.0 Universal Public Domain Dedication — see [LICENSE](./LICENSE). As a
+CC0 1.0 Universal Public Domain Dedication — see [LICENSE](./LICENSE) (legal code) and [NOTICE.md](./NOTICE.md). As a
 work of the United States Government, this project is in the public domain
 within the United States.
 
