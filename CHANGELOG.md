@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- `gsa_compliance_robot.poam_validation` + `resources/poam_validation.resource`: read-only POA&M validation harness with run-confined redacted observation recorder reusing `RedactionListener`, pytest-callable Robot suite tag-contract validator (`control:<ID>`, `poam:<id>`, `tier:<a|b|c>`), `poam-open` known-gap SKIP/FAIL/stale-tag semantics, and preflight helper (closes #31).
+- `gsa_compliance_robot.github.evidence` (`gsa_compliance_robot.github_evidence`): GET-only, endpoint-allowlisted read-only GitHub evidence collector layered over `GitHubClient` (closes #32).
 - `gsa_compliance_robot.keyword_coverage` and the `gsa-robot-keyword-coverage` command (`check`, `generate-suite`, `find-python-libs`): static, offline Robot keyword-coverage helpers extracted from `GSA-TTS/gsa-pages` `scripts/testing/`. Heading parsing also accepts `*** Tasks ***` and singular headings.
 - `gsa_compliance_robot.coverage_summary` and the `gsa-robot-coverage-summary` command: Markdown summary of a Cobertura `coverage.xml`, parsed with `defusedxml` (new `coverage` extra).
 - Tests for both modules (kept at 92% overall coverage).

@@ -12,7 +12,8 @@ See the package README for usage. Submodules:
   - bod1801                : DHS BOD 18-01 SPF/DMARC/TLS/HTTPS/HSTS posture checks
   - vulnerability_timeline : GSA vulnerability remediation SLA timeline tracking
   - evidence_manifest      : Evidence run provenance and SHA-256 manifest writer
-  - github                 : GitHub REST/GraphQL client + repo URL normalizer
+  - github                 : GitHub REST/GraphQL client, read-only evidence collector + repo URL normalizer
+  - poam_validation        : Read-only POA&M observation recorder, tag contract, and poam-open semantics
   - cloudgov               : unified cloud.gov API/CLI client
   - cloudlogs              : AWS/Azure/GCP log-query client adapters
   - vendor_sync            : CLI (`gsa-robot-vendor`) for syncing/checking .resource files
