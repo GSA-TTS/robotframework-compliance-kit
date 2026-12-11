@@ -178,7 +178,7 @@ def test_gh_method_falls_back_to_environment(monkeypatch):
 def test_auto_rejects_oauth_and_unknown_methods(monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=_FakeRequestsAdapter(),
     )
     with pytest.raises(GitHubSessionError, match="OAUTH"):
@@ -225,7 +225,7 @@ def test_session_requests_failure_rolls_back_state(monkeypatch):
             raise RuntimeError("boom")
 
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=BrokenAdapter(),
     )
     with pytest.raises(RuntimeError, match="boom"):
@@ -236,7 +236,7 @@ def test_session_requests_failure_rolls_back_state(monkeypatch):
 
 def test_cleanup_without_requests_library_is_safe():
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=None,
     )
     session.cleanup_github_session()
@@ -298,7 +298,7 @@ def test_gh_subprocess_paths(monkeypatch):
 def test_pat_missing_environment_is_clear(monkeypatch):
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=_FakeRequestsAdapter(),
     )
     with pytest.raises(GitHubSessionError, match="GITHUB_TOKEN"):
@@ -312,7 +312,7 @@ def test_empty_session_name_and_empty_token_are_rejected(monkeypatch):
         session_module._normalize_token("", "test")
     monkeypatch.setenv("GITHUB_TOKEN", _fake_pat())
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=_FakeRequestsAdapter(),
     )
     with pytest.raises(GitHubSessionError, match="Session name"):
@@ -327,7 +327,7 @@ def test_adapter_must_return_configurable_session(monkeypatch):
             return None
 
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=EmptyAdapter(),
     )
     with pytest.raises(GitHubSessionError, match="did not return"):
@@ -336,7 +336,7 @@ def test_adapter_must_return_configurable_session(monkeypatch):
 
 def test_auto_dispatches_to_github_app():
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=_FakeRequestsAdapter(),
     )
     with patch.object(
@@ -426,7 +426,7 @@ def test_enterprise_environment_configuration_is_explicit(monkeypatch):
     monkeypatch.setenv("GITHUB_API_URL", "https://github.example.com/api/v3")
     monkeypatch.setenv("GITHUB_ENTERPRISE_HOSTS", "github.example.com")
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=_FakeRequestsAdapter(),
     )
     session.initialize_github_session("enterprise", requests_session=False)
@@ -435,7 +435,7 @@ def test_enterprise_environment_configuration_is_explicit(monkeypatch):
 
     monkeypatch.delenv("GITHUB_ENTERPRISE_HOSTS", raising=False)
     not_allowed = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=_FakeRequestsAdapter(),
     )
     with pytest.raises(ValueError, match="host"):
@@ -450,7 +450,7 @@ def test_api_base_urls_reject_query_strings():
     with pytest.raises(ValueError, match="query"):
         GitHubClient("token", api_root=f"{API_ROOT}?access_token=secret")
     session = GitHubSession(
-        client_factory=lambda token: _FakeClient(token),
+        client_factory=_FakeClient,
         requests_adapter=_FakeRequestsAdapter(),
     )
     with pytest.raises(ValueError, match="query"):
