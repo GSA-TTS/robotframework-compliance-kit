@@ -34,6 +34,9 @@ bod1801 = [
 cloudgov = [
     "requests",
 ]
+github-app = [
+    "pyjwt[crypto]>=2.10",
+]
 cloudlogs-aws = [
     "boto3",
 ]
@@ -58,6 +61,7 @@ dev = [
     "robotframework-robocop>=8.2,<10",
     "robotcode[analyze]==2.8.0",
     "boto3",
+    "pyjwt[crypto]>=2.10",
 ]
 
 [project.scripts]

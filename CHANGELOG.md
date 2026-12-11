@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- `gsa_compliance_robot.github.session` + `resources/github_session.resource`: GitHubClient-backed PAT, `gh` CLI/auto-detection, GitHub App installation-token, GraphQL, and cleanup keywords with in-memory token storage, fingerprint-only audit metadata, and a RequestsLibrary-compatible session adapter. GitHub App JWT generation is available through the new optional `github-app` extra (`pyjwt[crypto]`). Enterprise API roots require an explicit host allowlist (closes #29).
 - `gsa_compliance_robot.poam_validation` + `resources/poam_validation.resource`: read-only POA&M validation harness with run-confined redacted observation recorder reusing `RedactionListener`, pytest-callable Robot suite tag-contract validator (`control:<ID>`, `poam:<id>`, `tier:<a|b|c>`), `poam-open` known-gap SKIP/FAIL/stale-tag semantics, and preflight helper (closes #31).
 - `gsa_compliance_robot.github.evidence` (`gsa_compliance_robot.github_evidence`): GET-only, endpoint-allowlisted read-only GitHub evidence collector layered over `GitHubClient` (closes #32).
 - `gsa_compliance_robot.keyword_coverage` and the `gsa-robot-keyword-coverage` command (`check`, `generate-suite`, `find-python-libs`): static, offline Robot keyword-coverage helpers extracted from `GSA-TTS/gsa-pages` `scripts/testing/`. Heading parsing also accepts `*** Tasks ***` and singular headings.

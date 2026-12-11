@@ -18,6 +18,15 @@ from gsa_compliance_robot.github.evidence import (
     ReadOnlyGitHubEvidenceCollector,
     validate_readonly_repo_subpath,
 )
+from gsa_compliance_robot.github.session import (
+    DEFAULT_GITHUB_API_URL,
+    GitHubSession,
+    GitHubSessionError,
+    SessionInfo,
+    generate_github_app_jwt,
+    get_installation_token,
+    token_fingerprint,
+)
 from gsa_compliance_robot.github.url_normalizer import (
     DEFAULT_ORG_CANONICAL,
     RepoUrlNormalizer,
@@ -28,14 +37,21 @@ __all__ = [
     "API_HOST",
     "API_ROOT",
     "API_VERSION",
+    "DEFAULT_GITHUB_API_URL",
     "DEFAULT_ORG_CANONICAL",
     "NO_RETRY",
     "GitHubClient",
     "GitHubClientError",
+    "GitHubSession",
+    "GitHubSessionError",
     "ReadOnlyGitHubEvidenceCollector",
     "RepoIssuesClient",
     "RepoUrlNormalizer",
     "RetryConfig",
+    "SessionInfo",
+    "generate_github_app_jwt",
+    "get_installation_token",
+    "token_fingerprint",
     "validate_github_api_url",
     "validate_readonly_repo_subpath",
 ]
