@@ -3,6 +3,7 @@ audit-evidence helpers for GSA security assessments and RPA tasks.
 
 See the package README for usage. Submodules:
   - env                    : .env loading, secret masking
+  - auth_session_launch    : CLI and browser auth session launch verification + token fingerprinting
   - redaction              : Robot listener masking secrets in output.xml/log.html
   - api_common             : HTTP header/response helpers
   - browser_session        : Playwright/Browser lifecycle keywords
