@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -999,10 +999,14 @@ coverage = [
 dev = [
     { name = "boto3" },
     { name = "defusedxml" },
+    { name = "pyjwt", extra = ["crypto"] },
     { name = "pytest" },
     { name = "pytest-cov" },
     { name = "robotcode", extra = ["analyze"] },
     { name = "robotframework-robocop" },
+]
+github-app = [
+    { name = "pyjwt", extra = ["crypto"] },
 ]
 
 [package.metadata]
@@ -1017,6 +1021,8 @@ requires-dist = [
     { name = "defusedxml", marker = "extra == 'dev'", specifier = ">=0.7.1" },
     { name = "dnspython", marker = "extra == 'bod1801'", specifier = ">=2.6.0" },
     { name = "google-cloud-logging", marker = "extra == 'cloudlogs-gcp'", specifier = ">=3.12.1" },
+    { name = "pyjwt", extras = ["crypto"], marker = "extra == 'dev'", specifier = ">=2.10" },
+    { name = "pyjwt", extras = ["crypto"], marker = "extra == 'github-app'", specifier = ">=2.10" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
     { name = "requests", marker = "extra == 'bod1801'" },
@@ -1027,7 +1033,7 @@ requires-dist = [
     { name = "robotframework-requests" },
     { name = "robotframework-robocop", marker = "extra == 'dev'", specifier = ">=8.2,<10" },
 ]
-provides-extras = ["browser", "bod1801", "cloudgov", "cloudlogs-aws", "cloudlogs-azure", "cloudlogs-gcp", "allure", "coverage", "dev"]
+provides-extras = ["browser", "bod1801", "cloudgov", "github-app", "cloudlogs-aws", "cloudlogs-azure", "cloudlogs-gcp", "allure", "coverage", "dev"]
 
 [[package]]
 name = "idna"

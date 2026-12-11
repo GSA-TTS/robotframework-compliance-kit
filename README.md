@@ -44,6 +44,7 @@ implementation instead of re-authoring or forking it.
 | `gsa_compliance_robot.vulnerability_timeline` | GSA vulnerability remediation SLA timeline tracking | gsa-pages `VulnerabilityTimeline.py` |
 | `gsa_compliance_robot.evidence_manifest` | Evidence run provenance and SHA-256 manifest writer | gsa-pages `EvidenceManifest.py` |
 | `gsa_compliance_robot.github` | Shared GitHub REST/GraphQL client + repository URL normalizer | gsa-pages `scripts/lib/github_client.py` + `RepoUrlNormalizer.py` |
+| `gsa_compliance_robot.github.session` | GitHub PAT/`gh`/GitHub App session keywords, GraphQL, token fingerprints, RequestsLibrary compatibility | gsa-pages `github_session.resource` (design in kit #29) |
 | `gsa_compliance_robot.cloudgov` | **Unified** cloud.gov API/CLI client (token, `cf` CLI auth) | Merged from M-26-14 `CloudGovAPI.resource`/`CloudGovCLI.resource`/`CloudGovHelpers.py` **and** gsa-pages `cloudgov_auth.resource`/`cloudgov_api.resource` |
 | `gsa_compliance_robot.cloudlogs` | AWS CloudWatch Insights / Azure Log Analytics / GCP Cloud Logging adapters behind one interface | M-26-14 `lib/aws_insights.py`, `azure_monitor.py`, `gcp_logging.py` |
 | `gsa_compliance_robot.keyword_coverage` | Static keyword-coverage tools: unused resource keywords, generated coverage suite, tests importing Python libraries (`gsa-robot-keyword-coverage`) | gsa-pages `scripts/testing/{check_resource_keyword_coverage,generate_keyword_coverage_suite,find_tests_with_python_libs}.py` |
@@ -66,6 +67,7 @@ pip install "gsa-compliance-robot @ git+https://github.com/GSA-TTS/robotframewor
 # optional extras:
 pip install "gsa-compliance-robot[browser] @ git+https://github.com/GSA-TTS/robotframework-compliance-kit.git@main"
 pip install "gsa-compliance-robot[allure] @ git+https://github.com/GSA-TTS/robotframework-compliance-kit.git@main"
+pip install "gsa-compliance-robot[github-app] @ git+https://github.com/GSA-TTS/robotframework-compliance-kit.git@main"
 ```
 
 ## Usage in a Robot suite
@@ -81,6 +83,38 @@ Fetch Audit Events
     ${token}=    Authenticate With Cloud Gov Token    existing_token=%{CF_OAUTH_TOKEN}
     ${guid}=    Get Cloud Gov Organization GUID    my-org
     ${events}=    Query Cloud Gov Audit Events    ${guid}
+```
+
+## GitHub session security
+
+`github_session.resource` never returns or logs token values. It registers tokens
+with `gsa_compliance_robot.redaction.RedactionListener`, logs only a short
+SHA-256 fingerprint, and attaches RequestsLibrary authorization only after
+RequestsLibrary has created the session (so its header logging cannot include
+the token). Private keys should be supplied through environment variables or a
+file path, not Robot keyword arguments. Run the suite with
+`--listener gsa_compliance_robot.redaction.RedactionListener` as defence in depth.
+
+GitHub Enterprise requires both an API URL and an exact host allowlist. Set
+them in the environment before Robot starts (no wildcard or suffix matching):
+
+```bash
+export GITHUB_API_URL=https://github.example.com/api/v3
+export GITHUB_ENTERPRISE_HOSTS=github.example.com
+```
+
+`api.github.com` is always allowed. Python callers can pass
+`enterprise_hosts={"github.example.com"}` to `GitHubSession` instead.
+
+```robot
+*** Settings ***
+Resource    gsa_compliance_robot/resources/github_session.resource
+
+*** Test Cases ***
+Read Repository
+    Initialize GitHub Session With PAT
+    ${data}=    Execute GraphQL Query With Variables    query { viewer { login } }
+    Log    ${data}
 ```
 
 ## Vendoring into a consumer repo

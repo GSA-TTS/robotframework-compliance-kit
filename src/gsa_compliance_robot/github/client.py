@@ -71,13 +71,29 @@ class GitHubClientError(RuntimeError):
         self.detail = detail
 
 
-def validate_github_api_url(url: str) -> str:
-    """Return *url* if it targets the GitHub REST/GraphQL API, else raise ValueError."""
+def validate_github_api_url(
+    url: str,
+    *,
+    allowed_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
+    allow_query: bool = True,
+) -> str:
+    """Return *url* if it targets an allowed GitHub API host, else raise ValueError.
+
+    ``api.github.com`` is always allowed. Additional GitHub Enterprise hosts must be
+    passed explicitly by the caller; there is no wildcard or suffix matching.
+    Base API/GraphQL URLs should set ``allow_query=False`` so credentials are not
+    accepted in query strings or persisted in session metadata.
+    """
     parsed = urllib.parse.urlparse(url)
     if parsed.scheme != "https":
         raise ValueError(f"Unsupported URL scheme for GitHub API request: {url}")
-    if parsed.netloc != API_HOST:
-        raise ValueError(f"Unsupported host for GitHub API request: {url}")
+    hosts = frozenset(allowed_hosts or ()) | {API_HOST}
+    if parsed.netloc not in hosts:
+        raise ValueError(
+            f"Unsupported host for GitHub API request: {parsed.netloc or '<missing>'}"
+        )
+    if not allow_query and (parsed.query or parsed.fragment):
+        raise ValueError("GitHub API base URLs must not contain query or fragment")
     return url
 
 
@@ -92,12 +108,33 @@ class GitHubClient:
         timeout: int = DEFAULT_TIMEOUT,
         retry: RetryConfig | None = None,
         sleep: Any = time.sleep,
+        api_root: str = API_ROOT,
+        allowed_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
+        graphql_url: str | None = None,
     ) -> None:
         self.token = token
         self.user_agent = user_agent
         self.timeout = timeout
         self.retry = retry or RetryConfig()
         self._sleep = sleep
+        self.allowed_hosts = frozenset({API_HOST, *(allowed_hosts or ())})
+        self.api_root = api_root.rstrip("/")
+        validate_github_api_url(
+            self.api_root,
+            allowed_hosts=self.allowed_hosts,
+            allow_query=False,
+        )
+        if graphql_url is None:
+            if self.api_root.endswith("/api/v3"):
+                graphql_url = f"{self.api_root[: -len('/v3')]}/graphql"
+            else:
+                graphql_url = f"{self.api_root}/graphql"
+        self.graphql_url = graphql_url.rstrip("/")
+        validate_github_api_url(
+            self.graphql_url,
+            allowed_hosts=self.allowed_hosts,
+            allow_query=False,
+        )
 
     def _headers(self, *, has_body: bool) -> dict[str, str]:
         headers = {
@@ -116,7 +153,7 @@ class GitHubClient:
         url: str,
         payload: dict[str, Any] | None = None,
     ) -> Any:
-        api_url = validate_github_api_url(url)
+        api_url = validate_github_api_url(url, allowed_hosts=self.allowed_hosts)
         data = None
         if payload is not None:
             data = json.dumps(payload).encode("utf-8")
@@ -200,7 +237,7 @@ class GitHubClient:
         payload: dict[str, Any] = {"query": query}
         if variables is not None:
             payload["variables"] = variables
-        return self.post(f"{API_ROOT}/graphql", payload)
+        return self.post(self.graphql_url, payload)
 
 
 _REPO_SEGMENT_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
