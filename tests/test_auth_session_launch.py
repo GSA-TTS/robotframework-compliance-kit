@@ -204,6 +204,32 @@ def test_wait_for_session_and_cookie_storage_matching(tmp_path: Path) -> None:
     )
 
 
+def test_wait_for_authenticated_page_waits_for_predicate_or_closed_tab() -> None:
+    checks = []
+
+    def authenticated() -> bool:
+        checks.append(True)
+        return len(checks) == 3
+
+    asl.wait_for_authenticated_page(
+        authenticated,
+        lambda: True,
+        source="interactive-sso",
+        poll_interval=0,
+        sleep=lambda _seconds: None,
+    )
+    assert len(checks) == 3
+
+    with pytest.raises(asl.EarlyExitError, match="browser closed"):
+        asl.wait_for_authenticated_page(
+            lambda: False,
+            lambda: False,
+            source="interactive-sso",
+            poll_interval=0,
+            sleep=lambda _seconds: None,
+        )
+
+
 def test_storage_state_permissions_confinement_and_browser_keyword(
     tmp_path: Path,
 ) -> None:

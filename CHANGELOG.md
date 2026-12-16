@@ -12,6 +12,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- `wait_for_authenticated_page`: a generic, predicate-based browser-session
+  gate that returns only after a caller confirms an authenticated page or
+  fails closed when the initial tab closes. Consumer-specific URLs, selectors,
+  and authorization policy remain outside the kit.
 - `gsa_compliance_robot.auth_session_launch` + `resources/auth_session_launch.resource`: CLI (`gh auth token`, `cf oauth-token`) and interactive browser session launch verification with distinct early-exit/timeout/token-capture errors, owner-only confined `0600` storage-state persistence, automatic `RedactionListener` secret registration, and SHA-256 token fingerprinting.
 - `gsa_compliance_robot.github.session` + `resources/github_session.resource`: GitHubClient-backed PAT, `gh` CLI/auto-detection, GitHub App installation-token, GraphQL, and cleanup keywords with in-memory token storage, fingerprint-only audit metadata, and a RequestsLibrary-compatible session adapter. GitHub App JWT generation is available through the new optional `github-app` extra (`pyjwt[crypto]`). Enterprise API roots require an explicit host allowlist (closes #29).
 - `gsa_compliance_robot.poam_validation` + `resources/poam_validation.resource`: read-only POA&M validation harness with run-confined redacted observation recorder reusing `RedactionListener`, pytest-callable Robot suite tag-contract validator (`control:<ID>`, `poam:<id>`, `tier:<a|b|c>`), `poam-open` known-gap SKIP/FAIL/stale-tag semantics, and preflight helper (closes #31).
