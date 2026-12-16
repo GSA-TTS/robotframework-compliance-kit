@@ -50,6 +50,7 @@ __all__ = [
     "scrub",
     "token_fingerprint",
     "wait_for_session",
+    "wait_for_authenticated_page",
 ]
 
 DEFAULT_AUTH_REL_DIR = Path("tests") / ".auth"
@@ -234,6 +235,33 @@ def wait_for_session(
                 f"{source}: login did not complete within {timeout:g}s"
             )
         sleep(poll_interval)
+
+
+def wait_for_authenticated_page(
+    is_authenticated: Callable[[], bool],
+    is_alive: Callable[[], bool],
+    *,
+    source: str,
+    poll_interval: float = 0.5,
+    sleep: Callable[[float], None] = time.sleep,
+) -> None:
+    """Block until a caller-defined authenticated-page predicate succeeds or closes.
+
+    This intentionally has no elapsed-time success path: callers own the page
+    predicate and may stop only after authentication is established or the
+    initial browser tab closes.
+    """
+    while is_alive():
+        try:
+            if is_authenticated():
+                return
+        except Exception as exc:
+            raise EarlyExitError(
+                f"{source}: browser became unavailable before authentication completed "
+                f"({type(exc).__name__})"
+            ) from exc
+        sleep(poll_interval)
+    raise EarlyExitError(f"{source}: browser closed before authentication completed")
 
 
 def save_storage_state(
