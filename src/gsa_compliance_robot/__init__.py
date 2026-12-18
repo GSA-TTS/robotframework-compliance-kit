@@ -12,6 +12,8 @@ See the package README for usage. Submodules:
   - allure_helpers         : Allure attachment keywords
   - bod1801                : DHS BOD 18-01 SPF/DMARC/TLS/HTTPS/HSTS posture checks
   - vulnerability_timeline : GSA vulnerability remediation SLA timeline tracking
+  - node_versions          : Generic Node.js version-pin extraction and vulnerable-range policy (CVE-2026-143945)
+  - javascript_assets      : Live-site JavaScript asset inventory, SRI/version-pin policy, vendor allowlist, and Dependabot coverage
   - evidence_manifest      : Evidence run provenance and SHA-256 manifest writer
   - github                 : GitHub REST/GraphQL client, read-only evidence collector + repo URL normalizer
   - poam_validation        : Read-only POA&M observation recorder, tag contract, and poam-open semantics

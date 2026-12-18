@@ -42,6 +42,8 @@ implementation instead of re-authoring or forking it.
 | `gsa_compliance_robot.allure_helpers` | Allure attachment keywords | gsa-pages `allure.resource` |
 | `gsa_compliance_robot.bod1801` | DHS BOD 18-01 SPF, DMARC, TLS 1.2+, HTTPS, and HSTS checks | gsa-pages `BOD1801Checks.py` |
 | `gsa_compliance_robot.vulnerability_timeline` | GSA vulnerability remediation SLA timeline tracking | gsa-pages `VulnerabilityTimeline.py` |
+| `gsa_compliance_robot.node_versions` | Generic Node.js version-pin extraction and vulnerable-range policy (CVE-2026-143945) | gsa-pages `NodeVersionChecks.py` |
+| `gsa_compliance_robot.javascript_assets` | Live-site JavaScript asset inventory, SRI/version-pin policy, vendor allowlist, and Dependabot coverage | gsa-pages `JavaScriptAssetChecks.py` |
 | `gsa_compliance_robot.evidence_manifest` | Evidence run provenance and SHA-256 manifest writer | gsa-pages `EvidenceManifest.py` |
 | `gsa_compliance_robot.github` | Shared GitHub REST/GraphQL client + repository URL normalizer | gsa-pages `scripts/lib/github_client.py` + `RepoUrlNormalizer.py` |
 | `gsa_compliance_robot.github.session` | GitHub PAT/`gh`/GitHub App session keywords, GraphQL, token fingerprints, RequestsLibrary compatibility | gsa-pages `github_session.resource` (design in kit #29) |

@@ -15,7 +15,7 @@ class TestScrubDefaultPatterns:
         assert "***REDACTED***" in RedactionListener._scrub(text)
 
     def test_masks_github_app_tokens(self):
-        for prefix in ("ghu_", "ghs_", "ghr_"):
+        for prefix in ("gho_", "ghu_", "ghs_", "ghr_"):
             text = f"{prefix}" + "b" * 25
             scrubbed = RedactionListener._scrub(text)
             assert prefix not in scrubbed
@@ -91,3 +91,40 @@ class TestRegisterPattern:
         listener.register_pattern(r"DUP-[0-9]+")
         listener.register_pattern(r"DUP-[0-9]+")
         assert len(RedactionListener._extra_patterns) == 1
+
+    def test_library_listener_auto_activates_without_mutating_runtime_args(
+        self, tmp_path
+    ):
+        from pathlib import Path
+
+        from robot import run
+
+        resource = (
+            Path(__file__).resolve().parents[1]
+            / "src"
+            / "gsa_compliance_robot"
+            / "resources"
+            / "redaction.resource"
+        )
+        token = "gho_" + "SyntheticToken" * 3
+        suite = tmp_path / "redaction.robot"
+        suite.write_text(
+            f"""*** Settings ***
+Resource    {resource}
+*** Test Cases ***
+Protect Output
+    ${{token}}=    Evaluate    'gho_' + 'SyntheticToken' * 3
+    Register Secret    ${{token}}
+    Credential Still Works    ${{token}}
+    Log    Authorization: Bearer ${{token}}
+*** Keywords ***
+Credential Still Works
+    [Arguments]    ${{value}}
+    ${{expected}}=    Evaluate    'gho_' + 'SyntheticToken' * 3
+    Should Be Equal    ${{value}}    ${{expected}}
+""",
+            encoding="utf-8",
+        )
+        assert run(str(suite), outputdir=str(tmp_path)) == 0
+        for name in ("output.xml", "log.html", "report.html"):
+            assert token not in (tmp_path / name).read_text(encoding="utf-8")

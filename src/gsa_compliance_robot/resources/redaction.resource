@@ -4,8 +4,9 @@ Documentation       Registers runtime secrets with the RedactionListener so they
 ...
 ...                 Load this resource in any suite that mints or handles bearer
 ...                 tokens so the raw value is never written to Robot artifacts.
-...                 Works in tandem with
-...                 `--listener gsa_compliance_robot.redaction.RedactionListener`.
+...                 Importing this resource automatically activates library-listener
+...                 redaction without mutating runtime keyword arguments; ``--listener``
+...                 may still be supplied as defence in depth.
 Library             gsa_compliance_robot.redaction.RedactionListener    AS    RedactionListener
 
 
