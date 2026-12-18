@@ -54,6 +54,8 @@ def _log_scrub_failure(exc: BaseException) -> None:
 _DEFAULT_PATTERNS: tuple[re.Pattern[str], ...] = (
     # GitHub classic PATs
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    # GitHub OAuth access tokens (e.g., gh auth token)
+    re.compile(r"gho_[A-Za-z0-9]{20,}"),
     # GitHub App user-to-server tokens
     re.compile(r"ghu_[A-Za-z0-9]{20,}"),
     # GitHub App server-to-server tokens
@@ -76,9 +78,11 @@ class RedactionListener:
 
     Doubles as a Robot library: importing this module via
     ``Library    gsa_compliance_robot.redaction.RedactionListener`` exposes
-    the ``Register Secret`` and ``Register Pattern`` keywords. The listener
-    behaviour activates only when the module is also passed via
-    ``--listener``.
+    the ``Register Secret`` and ``Register Pattern`` keywords and automatically
+    registers the instance as a library listener (``ROBOT_LIBRARY_LISTENER``)
+    so output is scrubbed even when ``--listener`` is omitted on the CLI.
+    Only recorded result data is scrubbed in ``end_keyword``; runtime
+    ``data.args`` are preserved so HTTP/CLI calls receive the real credential.
     """
 
     ROBOT_LIBRARY_SCOPE = "GLOBAL"
@@ -93,7 +97,7 @@ class RedactionListener:
     def __init__(self, *_args: str) -> None:
         # Accept but ignore constructor args so users can wire in overrides
         # without breaking if none are supplied.
-        pass
+        self.ROBOT_LIBRARY_LISTENER = self
 
     # ---- listener v3 hooks ------------------------------------------------
 
@@ -104,14 +108,13 @@ class RedactionListener:
         self._safe_scrub_message(message)
 
     def start_keyword(self, data: Any, result: Any) -> None:  # pragma: no cover
-        try:
-            if getattr(data, "args", None):
-                data.args = [self._scrub(str(a)) for a in data.args]
-        except Exception as exc:
-            _log_scrub_failure(exc)
+        # Preserve runtime data.args so HTTP/CLI keywords receive the original credential.
+        return None
 
     def end_keyword(self, data: Any, result: Any) -> None:  # pragma: no cover
         try:
+            if getattr(result, "args", None):
+                result.args = tuple(self._scrub(str(a)) for a in result.args)
             if getattr(result, "message", None):
                 result.message = self._scrub(result.message)
         except Exception as exc:

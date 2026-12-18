@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
+- `gsa_compliance_robot.node_versions` (`NodeVersionChecks`), `gsa_compliance_robot.javascript_assets` (`JavaScriptAssetChecks`), and `resources/node_js_assets.resource`: generic Node.js version-pin extraction and vulnerable-range policy (defaulting to CVE-2026-143945, with open-floor overlap and caret/tilde floor bounds) plus live-site `<script src>` asset classification, strict Base64 SRI digest and ISO-8601 vendor allowlist validation, and structured Dependabot root coverage checks.
+- `RedactionListener`: automatically activates as a library listener (`ROBOT_LIBRARY_LISTENER`) when imported via `redaction.resource` without requiring `--listener`, adds `gho_` OAuth token scrubbing, and scrubs recorded `result.args` / `result.message` in `end_keyword` without mutating runtime `data.args`.
 - `wait_for_authenticated_page`: a generic, predicate-based browser-session
   gate that returns only after a caller confirms an authenticated page or
   fails closed when the initial tab closes. Consumer-specific URLs, selectors,

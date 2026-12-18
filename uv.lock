@@ -963,6 +963,7 @@ name = "gsa-compliance-robot"
 version = "0.2.0"
 source = { editable = "." }
 dependencies = [
+    { name = "pyyaml" },
     { name = "robotframework" },
     { name = "robotframework-requests" },
 ]
@@ -1025,6 +1026,7 @@ requires-dist = [
     { name = "pyjwt", extras = ["crypto"], marker = "extra == 'github-app'", specifier = ">=2.10" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8.0" },
     { name = "pytest-cov", marker = "extra == 'dev'" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "requests", marker = "extra == 'bod1801'" },
     { name = "requests", marker = "extra == 'cloudgov'" },
     { name = "robotcode", extras = ["analyze"], marker = "extra == 'dev'", specifier = "==2.8.0" },

@@ -21,6 +21,7 @@ classifiers = [
 dependencies = [
     "robotframework>=7.0,<8",
     "robotframework-requests",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
