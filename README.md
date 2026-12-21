@@ -49,6 +49,7 @@ implementation instead of re-authoring or forking it.
 | `gsa_compliance_robot.github.session` | GitHub PAT/`gh`/GitHub App session keywords, GraphQL, token fingerprints, RequestsLibrary compatibility | gsa-pages `github_session.resource` (design in kit #29) |
 | `gsa_compliance_robot.cloudgov` | **Unified** cloud.gov API/CLI client (token, `cf` CLI auth) | Merged from M-26-14 `CloudGovAPI.resource`/`CloudGovCLI.resource`/`CloudGovHelpers.py` **and** gsa-pages `cloudgov_auth.resource`/`cloudgov_api.resource` |
 | `gsa_compliance_robot.cloudlogs` | AWS CloudWatch Insights / Azure Log Analytics / GCP Cloud Logging adapters behind one interface | M-26-14 `lib/aws_insights.py`, `azure_monitor.py`, `gcp_logging.py` |
+| `gsa_compliance_robot.aws_usage_attribution` | Read-only AWS cost-anomaly attribution: CloudTrail caller summary with truncation reporting, role trust/policy description, host instance and resource-event lookup, confined `0600` scrubbed reports (needs the `cloudlogs-aws` extra) | New (kit #39) |
 | `gsa_compliance_robot.keyword_coverage` | Static keyword-coverage tools: unused resource keywords, generated coverage suite, tests importing Python libraries (`gsa-robot-keyword-coverage`) | gsa-pages `scripts/testing/{check_resource_keyword_coverage,generate_keyword_coverage_suite,find_tests_with_python_libs}.py` |
 | `gsa_compliance_robot.coverage_summary` | Markdown summary of a Cobertura `coverage.xml` (`gsa-robot-coverage-summary`, needs the `coverage` extra) | gsa-pages `scripts/testing/coverage_summary.py` |
 
