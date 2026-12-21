@@ -12,8 +12,8 @@ from gsa_compliance_robot.aws_usage_attribution import AwsUsageAttribution
 NOW = datetime.now(timezone.utc).replace(microsecond=0)
 START = (NOW - timedelta(days=3)).isoformat()
 END = (NOW - timedelta(days=1)).isoformat()
-SECRET_TOKEN = "IQoJb3JpZ2luX2VjEFEaCXVzLXdlc3QtMiJHMEUCIHLumDFKs"
-FAKE_JWT = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop"
+SECRET_TOKEN = "FAKE-SESSION-TOKEN-" + "X" * 24
+FAKE_JWT = ".".join(["eyJ" + "A" * 12, "eyJ" + "B" * 12, "C" * 16])
 
 
 def _event(
