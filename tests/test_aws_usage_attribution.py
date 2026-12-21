@@ -307,7 +307,8 @@ class TestWriteReport:
         attr = AwsUsageAttribution()
         path = attr.write_report({"note": FAKE_JWT, "ok": 1}, str(tmp_path / "out"), "r.json")
         assert stat.S_IMODE(__import__("os").stat(path).st_mode) == 0o600
-        text = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
         assert FAKE_JWT not in text
         assert json.loads(text)["ok"] == 1
 
