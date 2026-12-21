@@ -10,6 +10,12 @@ useDefault = true
 
 [allowlist]
 description = "Known false positives in test fixtures"
+commits = [
+  # tests/test_aws_usage_attribution.py in this commit held a fake session token
+  # and a fake JWT (placeholder values, not issued by any system). Replaced in
+  # 2f2cfa3; allowlisted here so history scans pass without rewriting the branch.
+  "093bd346972a2f66cc26062b67d8716d1ca178f4",
+]
 regexes = [
   # tests/test_redaction.py intentionally embeds a syntactically-valid but
   # semantically-empty JWT (header {"alg":"HS256"}, payload {"sub":"1234567890"})
