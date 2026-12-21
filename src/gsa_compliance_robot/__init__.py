@@ -18,6 +18,7 @@ See the package README for usage. Submodules:
   - github                 : GitHub REST/GraphQL client, read-only evidence collector + repo URL normalizer
   - poam_validation        : Read-only POA&M observation recorder, tag contract, and poam-open semantics
   - cloudgov               : unified cloud.gov API/CLI client
+  - aws_usage_attribution  : Read-only AWS cost-anomaly attribution (CloudTrail callers, role chain, host/creator lookup)
   - cloudlogs              : AWS/Azure/GCP log-query client adapters
   - vendor_sync            : CLI (`gsa-robot-vendor`) for syncing/checking .resource files
 """
