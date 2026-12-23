@@ -2,6 +2,15 @@
 
 from __future__ import annotations
 
+from gsa_compliance_robot.github.cache import (
+    CacheEntry,
+    CacheMissError,
+    CacheMode,
+    CacheStats,
+    RateLimitExhaustedError,
+    RateLimitState,
+    SQLiteResponseCache,
+)
 from gsa_compliance_robot.github.client import (
     API_HOST,
     API_ROOT,
@@ -40,14 +49,21 @@ __all__ = [
     "DEFAULT_GITHUB_API_URL",
     "DEFAULT_ORG_CANONICAL",
     "NO_RETRY",
+    "CacheEntry",
+    "CacheMissError",
+    "CacheMode",
+    "CacheStats",
     "GitHubClient",
     "GitHubClientError",
     "GitHubSession",
     "GitHubSessionError",
+    "RateLimitExhaustedError",
+    "RateLimitState",
     "ReadOnlyGitHubEvidenceCollector",
     "RepoIssuesClient",
     "RepoUrlNormalizer",
     "RetryConfig",
+    "SQLiteResponseCache",
     "SessionInfo",
     "generate_github_app_jwt",
     "get_installation_token",

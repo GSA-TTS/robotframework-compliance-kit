@@ -19,6 +19,13 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
+from gsa_compliance_robot.github.cache import (
+    CacheEntry,
+    CacheMissError,
+    RateLimitExhaustedError,
+    SQLiteResponseCache,
+)
+
 __all__ = [
     "API_HOST",
     "API_ROOT",
@@ -30,10 +37,14 @@ __all__ = [
     "DEFAULT_TIMEOUT",
     "NO_RETRY",
     "RETRYABLE_STATUSES",
+    "CacheEntry",
+    "CacheMissError",
     "GitHubClient",
     "GitHubClientError",
+    "RateLimitExhaustedError",
     "RepoIssuesClient",
     "RetryConfig",
+    "SQLiteResponseCache",
     "validate_github_api_url",
 ]
 
@@ -111,12 +122,16 @@ class GitHubClient:
         api_root: str = API_ROOT,
         allowed_hosts: frozenset[str] | set[str] | tuple[str, ...] | None = None,
         graphql_url: str | None = None,
+        cache: SQLiteResponseCache | None = None,
+        rate_limit_floor: int = 0,
     ) -> None:
         self.token = token
         self.user_agent = user_agent
         self.timeout = timeout
         self.retry = retry or RetryConfig()
         self._sleep = sleep
+        self.cache = cache
+        self.rate_limit_floor = max(0, int(rate_limit_floor))
         self.allowed_hosts = frozenset({API_HOST, *(allowed_hosts or ())})
         self.api_root = api_root.rstrip("/")
         validate_github_api_url(
@@ -136,7 +151,12 @@ class GitHubClient:
             allow_query=False,
         )
 
-    def _headers(self, *, has_body: bool) -> dict[str, str]:
+    def _headers(
+        self,
+        *,
+        has_body: bool,
+        extra_headers: dict[str, str] | None = None,
+    ) -> dict[str, str]:
         headers = {
             "Accept": "application/vnd.github+json",
             "Authorization": f"Bearer {self.token}",
@@ -145,7 +165,38 @@ class GitHubClient:
         }
         if has_body:
             headers["Content-Type"] = "application/json"
+        if extra_headers:
+            headers.update(extra_headers)
         return headers
+
+    def _enforce_rate_limit_floor(self, host: str, headers: Any) -> None:
+        if self.rate_limit_floor <= 0 or headers is None:
+            return
+        rem_raw = (
+            headers.get("X-RateLimit-Remaining") if hasattr(headers, "get") else None
+        )
+        if rem_raw is None:
+            return
+        reset_raw = (
+            headers.get("X-RateLimit-Reset") if hasattr(headers, "get") else None
+        )
+        try:
+            remaining = int(rem_raw)
+        except (TypeError, ValueError):
+            return
+        reset_epoch: int | None = None
+        if reset_raw is not None:
+            try:
+                reset_epoch = int(float(reset_raw))
+            except (TypeError, ValueError):
+                reset_epoch = None
+        if remaining <= self.rate_limit_floor:
+            raise RateLimitExhaustedError(
+                host=host,
+                remaining=remaining,
+                floor=self.rate_limit_floor,
+                reset_epoch=reset_epoch,
+            )
 
     def request(
         self,
@@ -154,13 +205,61 @@ class GitHubClient:
         payload: dict[str, Any] | None = None,
     ) -> Any:
         api_url = validate_github_api_url(url, allowed_hosts=self.allowed_hosts)
+        parsed_host = urllib.parse.urlparse(api_url).netloc or API_HOST
+
+        cacheable = self.cache is not None and SQLiteResponseCache.is_cacheable(
+            method, api_url
+        )
+        cache_key = ""
+        fingerprint = ""
+        stale_entry: CacheEntry | None = None
+        extra_headers: dict[str, str] = {}
+
+        if cacheable and self.cache is not None:
+            cache_key, fingerprint = self.cache.build_key(method, api_url, payload)
+            mode = self.cache.mode
+            if mode == "cache-first":
+                fresh = self.cache.get(cache_key, allow_expired=False)
+                if fresh is not None:
+                    self.cache.hits += 1
+                    return fresh.payload
+                stale_entry = self.cache.get(cache_key, allow_expired=True)
+            elif mode == "offline":
+                cached = self.cache.get(cache_key, allow_expired=True)
+                if cached is not None:
+                    self.cache.hits += 1
+                    return cached.payload
+                self.cache.misses += 1
+                raise CacheMissError(method, api_url, cache_key)
+            elif mode == "revalidate":
+                stale_entry = self.cache.get(cache_key, allow_expired=True)
+                if stale_entry is None and method.upper() == "POST":
+                    pass
+                elif (
+                    stale_entry is not None
+                    and method.upper() == "POST"
+                    and not stale_entry.is_expired()
+                ):
+                    self.cache.hits += 1
+                    return stale_entry.payload
+
+            if stale_entry is not None and method.upper() == "GET":
+                if stale_entry.etag:
+                    extra_headers["If-None-Match"] = stale_entry.etag
+                elif stale_entry.last_modified:
+                    extra_headers["If-Modified-Since"] = stale_entry.last_modified
+            self.cache.misses += 1
+
         data = None
         if payload is not None:
             data = json.dumps(payload).encode("utf-8")
         req = urllib.request.Request(  # noqa: S310 - host validated above
             api_url,
             data=data,
-            headers=self._headers(has_body=payload is not None),
+            headers=self._headers(
+                has_body=payload is not None,
+                extra_headers=extra_headers,
+            ),
             method=method,
         )
 
@@ -170,10 +269,33 @@ class GitHubClient:
                 with urllib.request.urlopen(req, timeout=self.timeout) as response:  # noqa: S310
                     charset = response.headers.get_content_charset("utf-8")
                     content = response.read().decode(charset)
-                    if not content:
-                        return None
-                    return json.loads(content)
+                    parsed_payload = json.loads(content) if content else None
+                    if cacheable and self.cache is not None:
+                        self.cache.put(
+                            cache_key=cache_key,
+                            request_fingerprint=fingerprint,
+                            method=method,
+                            url=api_url,
+                            status=getattr(response, "status", 200) or 200,
+                            payload=parsed_payload,
+                            headers=response.headers,
+                        )
+                    self._enforce_rate_limit_floor(parsed_host, response.headers)
+                    return parsed_payload
             except urllib.error.HTTPError as error:
+                if (
+                    error.code == 304
+                    and cacheable
+                    and self.cache is not None
+                    and stale_entry is not None
+                ):
+                    self.cache.touch(cache_key, headers=error.headers)
+                    self.cache.hits += 1
+                    self.cache.misses = max(0, self.cache.misses - 1)
+                    self._enforce_rate_limit_floor(parsed_host, error.headers)
+                    return stale_entry.payload
+                if self.cache is not None and error.headers is not None:
+                    self.cache.record_rate_limit(parsed_host, error.headers)
                 detail = error.read().decode("utf-8", errors="replace")
                 last_error = GitHubClientError(method, url, error.code, detail)
                 if (
